@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Retos DDL del Jacarandá</title>
+<meta name="claude:search" content="Web de práctica de SQL con diez mini retos que usan CREATE, CONSTRAINT, INSERT, ALTER, UPDATE, DELETE y DROP. Se escribe la sentencia, se pulsa comprobar y se ve qué requisitos cumple. Colores verdes, inspirada en un instituto de FP. Parecida a un juego de ejercicios de bases de datos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f7f3;--surface:#ffffff;--ink:#17301f;--muted:#4f6b5a;--brand:#1f6b45;--on-brand:#ffffff;
+  --petal:#d4ecdc;--leaf:#157a43;--bad:#b3261e;--line:#c5dfcf;--head-bg:#14472f;--head-ink:#ffffff;--code-bg:#f6fbf8;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a14;--surface:#17261d;--ink:#e6f3ea;--muted:#96b3a2;--brand:#6fd49a;--on-brand:#0c1d13;
+  --petal:#264636;--leaf:#8be0ae;--bad:#ff8a80;--line:#2a4435;--head-bg:#163325;--head-ink:#e6f3ea;--code-bg:#12201a}}
+:root[data-theme="dark"]{
+  --bg:#0f1a14;--surface:#17261d;--ink:#e6f3ea;--muted:#96b3a2;--brand:#6fd49a;--on-brand:#0c1d13;
+  --petal:#264636;--leaf:#8be0ae;--bad:#ff8a80;--line:#2a4435;--head-bg:#163325;--head-ink:#e6f3ea;--code-bg:#12201a}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 1rem/1.55 Figtree,system-ui,sans-serif}
+header{background:var(--head-bg);color:var(--head-ink);padding:2rem 1rem 1.6rem;position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1}
+.wrap{max-width:820px;margin:0 auto}
+h1{font:800 clamp(1.9rem,6vw,2.9rem)/1.05 "Bricolage Grotesque",Figtree,sans-serif;margin:0 0 .5rem;letter-spacing:-.02em}
+header p{margin:0 0 1.2rem;max-width:52ch;opacity:.9}
+.bells{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.bell{width:2.4rem;height:2.4rem;border-radius:50% 50% 50% 12%;border:2px solid var(--petal);background:transparent;color:var(--head-ink);
+  font:700 .95rem "Bricolage Grotesque",sans-serif;cursor:pointer;transition:background .2s,transform .2s}
+.bell.done{background:var(--petal);color:var(--ink)}
+.bell[aria-current="true"]{outline:3px solid #fff;outline-offset:2px;transform:rotate(-8deg)}
+.bell:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+main{padding:1.4rem 1rem 3rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem}
+h2{font:800 1.5rem/1.15 "Bricolage Grotesque",Figtree,sans-serif;margin:0 0 .3rem}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .9rem}
+.tag{background:var(--petal);color:var(--ink);border-radius:999px;padding:.1rem .65rem;font:600 .85rem "JetBrains Mono",monospace}
+details{margin:0 0 1rem;border:1px dashed var(--line);border-radius:10px;padding:.55rem .8rem}
+summary{cursor:pointer;font-weight:700;color:var(--brand)}
+pre.schema{margin:.6rem 0 0;font:400 .85rem/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;color:var(--muted)}
+textarea{width:100%;min-height:11rem;resize:vertical;background:var(--code-bg);color:var(--ink);border:2px solid var(--line);border-radius:10px;
+  padding:.8rem;font:400 .95rem/1.55 "JetBrains Mono",monospace;tab-size:2}
+textarea:focus{border-color:var(--brand)}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;margin:.9rem 0 0}
+button.act{font:700 1rem Figtree,sans-serif;border-radius:10px;padding:.65rem 1.1rem;cursor:pointer;border:2px solid var(--brand);background:transparent;color:var(--brand)}
+button.act.main{background:var(--brand);color:var(--on-brand)}
+button.act:disabled{opacity:.4;cursor:not-allowed}
+ul.check{list-style:none;margin:1rem 0 0;padding:0}
+ul.check li{display:flex;gap:.6rem;padding:.35rem 0;border-top:1px solid var(--line)}
+ul.check li:first-child{border-top:0}
+.ok{color:var(--leaf);font-weight:700}.ko{color:var(--bad);font-weight:700}
+.msg{margin:1rem 0 0;padding:.8rem 1rem;border-radius:10px;background:var(--petal);font-weight:500}
+.msg.win{border-left:6px solid var(--leaf)}
+.sol{margin:.8rem 0 0;padding:.8rem;background:var(--code-bg);border-radius:10px;font:400 .9rem/1.5 "JetBrains Mono",monospace;white-space:pre-wrap}
+button.act.danger{background:var(--bad);border-color:var(--bad);color:var(--on-brand);margin-top:1.4rem}
+header .levels{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
+.lv{font:700 1rem Figtree,sans-serif;border:2px solid var(--petal);background:transparent;color:var(--head-ink);border-radius:999px;padding:.4rem 1rem;cursor:pointer}
+.lv[aria-selected="true"]{background:var(--petal);color:var(--ink)}
+.lv:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.err{margin:0 0 1rem;padding:.6rem .8rem;border-left:5px solid var(--bad);background:var(--code-bg);color:var(--bad);font:600 .88rem/1.45 "JetBrains Mono",monospace}
+.bell:disabled{opacity:.35;cursor:not-allowed}
+.petals{position:absolute;inset:0;pointer-events:none}
+.petals span{position:absolute;top:-30px;background:var(--petal);border-radius:100% 0 100% 0;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate(0,-30px) rotate(0)}100%{transform:translate(var(--dx,40px),340px) rotate(360deg)}}
+.brand{display:flex;align-items:center;gap:1rem;margin-bottom:.7rem}
+.brand h1{margin:0}
+.logo{width:88px;height:88px;flex:none;transform-origin:50% 90%;animation:sway 5s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.logo .dots{animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.35}50%{opacity:1}}
+.brand,header p{animation:rise .8s ease both}
+header p{animation-delay:.15s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="petals" id="petals" aria-hidden="true"></div><div class="wrap">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Emblema de un jacarandá">
+      <circle cx="50" cy="50" r="47" style="fill:var(--petal)"/>
+      <path d="M46.5 88 C47 72 49 64 50 52 C51 64 53 72 53.5 88Z" style="fill:var(--ink)"/>
+      <path d="M50 64 C43 60 39 56 35 51 M50 59 C57 55 61 51 65 47" style="stroke:var(--ink);stroke-width:3;fill:none;stroke-linecap:round"/>
+      <g style="fill:var(--brand)"><circle cx="50" cy="33" r="17"/><circle cx="33" cy="44" r="13"/><circle cx="67" cy="44" r="13"/><circle cx="39" cy="26" r="11"/><circle cx="62" cy="26" r="11"/></g>
+      <g class="dots" style="fill:var(--surface)"><circle cx="44" cy="30" r="2.6"/><circle cx="57" cy="36" r="2.6"/><circle cx="32" cy="43" r="2.6"/><circle cx="68" cy="42" r="2.6"/><circle cx="50" cy="22" r="2.6"/></g>
+    </svg>
+    <h1>Retos DDL del Jacarandá</h1>
+  </div>
+  <p>Tres niveles con diez mini retos cada uno, más un reto final para reparar una base de datos rota. Practica CREATE, CONSTRAINT, INSERT, ALTER, UPDATE, DELETE y DROP. Escribe la sentencia y pulsa Comprobar.</p>
+  <div class="levels" id="levels" role="tablist" aria-label="Niveles"></div>
+  <div class="bells" id="bells" aria-label="Retos del nivel"></div>
+</div></header>
+<main><div class="wrap">
+  <article class="card" id="reto"></article>
+  <button class="act main danger" id="reset">Borrar mi progreso</button>
+</div></main>
+<script>
+const norm=s=>s.toLowerCase().replace(/--.*$/gm,'').replace(/[`"]/g,'').replace(/\s+/g,' ').trim();
+const mk=(t,k,d,h,c,s)=>({t,k,d,h,c,s});
+const NIV=[
+{n:"Fácil",r:[
+mk("Crea la tabla ciclo",["CREATE TABLE"],"Crea la tabla ciclo con id_ciclo (entero, clave primaria), nombre (texto de hasta 50 caracteres, obligatorio) y horas (entero).","Usa PRIMARY KEY junto a la columna y NOT NULL en nombre.",
+[["CREATE TABLE ciclo",/create table (if not exists )?ciclo\s*\(/],["id_ciclo con PRIMARY KEY",/id_ciclo\s+\w+(\(\d+\))?[^,]*primary key/],["nombre VARCHAR(n) NOT NULL",/nombre\s+varchar\(\d+\)\s+not null/],["horas de tipo entero",/horas\s+(int|integer|smallint)/]],
+"CREATE TABLE ciclo (\n  id_ciclo INT PRIMARY KEY,\n  nombre VARCHAR(50) NOT NULL,\n  horas INT\n);"),
+mk("Inserta dos ciclos",["INSERT"],"Inserta en ciclo los ciclos 1, 'DAM' con 2000 horas y 2, 'ASIR' con 2000 horas.","Un solo INSERT con dos filas separadas por coma.",
+[["INSERT INTO ciclo",/insert into ciclo/],["Usa VALUES",/values/],["Incluye 'DAM'",/'dam'/],["Incluye 'ASIR'",/'asir'/],["Dos filas",/(insert into ciclo[\s\S]*){2}|\)\s*,\s*\(/]],
+"INSERT INTO ciclo (id_ciclo, nombre, horas)\nVALUES (1, 'DAM', 2000),\n       (2, 'ASIR', 2000);"),
+mk("Crea la tabla alumno",["CREATE TABLE"],"Crea alumno con id_alumno (entero, clave primaria), nombre (VARCHAR, obligatorio), email (VARCHAR) e id_ciclo (entero).","Es igual que ciclo pero con más columnas.",
+[["CREATE TABLE alumno",/create table (if not exists )?alumno\s*\(/],["id_alumno con PRIMARY KEY",/id_alumno\s+\w+(\(\d+\))?[^,]*primary key/],["nombre VARCHAR NOT NULL",/nombre\s+varchar\(\d+\)\s+not null/],["email VARCHAR",/email\s+varchar\(\d+\)/],["id_ciclo entero",/id_ciclo\s+(int|integer)/]],
+"CREATE TABLE alumno (\n  id_alumno INT PRIMARY KEY,\n  nombre VARCHAR(60) NOT NULL,\n  email VARCHAR(80),\n  id_ciclo INT\n);"),
+mk("Inserta un alumno",["INSERT"],"Inserta en alumno a Lucía (id 1, email lucia@jacaranda.es) matriculada en el ciclo 1. Indica las columnas explícitamente.","Nombra las columnas entre paréntesis antes de VALUES.",
+[["INSERT INTO alumno con lista de columnas",/insert into alumno\s*\(/],["Usa VALUES",/values\s*\(/],["Incluye 'Lucía'",/'luc[ií]a'/],["Un email entre comillas",/'[^'\s]+@[^'\s]+'/]],
+"INSERT INTO alumno (id_alumno, nombre, email, id_ciclo)\nVALUES (1, 'Lucía', 'lucia@jacaranda.es', 1);"),
+mk("Añade una columna",["ALTER TABLE","ADD"],"Modifica alumno para añadir la columna telefono, de tipo VARCHAR(15).","ALTER TABLE … ADD …",
+[["ALTER TABLE alumno",/alter table alumno/],["ADD telefono VARCHAR(15)",/add (column )?telefono\s+varchar\(\s*15\s*\)/]],
+"ALTER TABLE alumno\n  ADD telefono VARCHAR(15);"),
+mk("Actualiza unas horas",["UPDATE"],"Cambia las horas del ciclo 'DAM' a 2100. Solo debe afectar a ese ciclo.","Sin WHERE, UPDATE modifica todas las filas.",
+[["UPDATE ciclo",/update ciclo/],["SET horas = 2100",/set\s+horas\s*=\s*2100/],["WHERE nombre = 'DAM'",/where\s+nombre\s*=\s*'dam'/]],
+"UPDATE ciclo\nSET horas = 2100\nWHERE nombre = 'DAM';"),
+mk("Cambia el email de un alumno",["UPDATE"],"Cambia el email del alumno 1 a lucia@iesjacaranda.es.","UPDATE tabla SET columna = valor WHERE …",
+[["UPDATE alumno",/update alumno/],["SET email = '…@…'",/set\s+email\s*=\s*'[^'\s]+@[^'\s]+'/],["WHERE id_alumno = 1",/where\s+id_alumno\s*=\s*1/]],
+"UPDATE alumno\nSET email = 'lucia@iesjacaranda.es'\nWHERE id_alumno = 1;"),
+mk("Borra un alumno",["DELETE"],"Elimina de alumno solo al alumno con id_alumno igual a 1.","DELETE FROM tabla WHERE condición",
+[["DELETE FROM alumno",/delete from alumno/],["WHERE id_alumno = 1",/where\s+id_alumno\s*=\s*1/]],
+"DELETE FROM alumno\nWHERE id_alumno = 1;"),
+mk("Quita una columna",["ALTER TABLE","DROP"],"Elimina de alumno la columna telefono.","ALTER TABLE … DROP COLUMN …",
+[["ALTER TABLE alumno",/alter table alumno/],["DROP COLUMN telefono",/drop (column )?telefono/]],
+"ALTER TABLE alumno\n  DROP COLUMN telefono;"),
+mk("Elimina las tablas",["DROP TABLE"],"Borra las dos tablas. Alumno depende de ciclo, así que alumno va primero.","Si borras ciclo antes, la clave foránea te lo impedirá.",
+[["DROP TABLE alumno",/drop table (if exists )?alumno/],["DROP TABLE ciclo",/drop table (if exists )?ciclo/],["Orden correcto: alumno antes que ciclo",/drop table (if exists )?alumno[\s\S]*drop table (if exists )?ciclo/]],
+"DROP TABLE alumno;\nDROP TABLE ciclo;")
+]},
+{n:"Intermedio",r:[
+mk("Clave primaria con nombre",["CREATE","CONSTRAINT"],"Crea asignatura con id_asignatura (entero), nombre (VARCHAR, obligatorio) e id_ciclo (entero). La clave primaria va como CONSTRAINT con nombre.","CONSTRAINT pk_asignatura PRIMARY KEY (id_asignatura)",
+[["CREATE TABLE asignatura",/create table (if not exists )?asignatura\s*\(/],["Columnas id_asignatura, nombre e id_ciclo",/id_asignatura\s+\w+[\s\S]*nombre\s+varchar[\s\S]*id_ciclo\s+(int|integer)/],["nombre NOT NULL",/nombre\s+varchar\(\d+\)\s+not null/],["CONSTRAINT … PRIMARY KEY (id_asignatura)",/constraint\s+\w+\s+primary key\s*\(\s*id_asignatura\s*\)/]],
+"CREATE TABLE asignatura (\n  id_asignatura INT,\n  nombre VARCHAR(60) NOT NULL,\n  id_ciclo INT,\n  CONSTRAINT pk_asignatura PRIMARY KEY (id_asignatura)\n);"),
+mk("Alumno con FK y UNIQUE",["CREATE","CONSTRAINT"],"Crea alumno con id_alumno, nombre, email e id_ciclo. Usa CONSTRAINT con nombre para la PK, una FK hacia ciclo y un UNIQUE en email.","Tres CONSTRAINT al final de la tabla.",
+[["CREATE TABLE alumno",/create table (if not exists )?alumno\s*\(/],["Las cuatro columnas",/id_alumno\s+\w+[\s\S]*nombre\s+varchar[\s\S]*email\s+varchar[\s\S]*id_ciclo\s+(int|integer)/],["CONSTRAINT … PRIMARY KEY",/constraint\s+\w+\s+primary key\s*\(\s*id_alumno\s*\)/],["CONSTRAINT … FOREIGN KEY … REFERENCES ciclo",/constraint\s+\w+\s+foreign key\s*\(\s*id_ciclo\s*\)\s*references\s+ciclo\s*\(\s*id_ciclo\s*\)/],["CONSTRAINT … UNIQUE (email)",/constraint\s+\w+\s+unique\s*\(\s*email\s*\)/]],
+"CREATE TABLE alumno (\n  id_alumno INT,\n  nombre VARCHAR(60) NOT NULL,\n  email VARCHAR(80),\n  id_ciclo INT,\n  CONSTRAINT pk_alumno PRIMARY KEY (id_alumno),\n  CONSTRAINT fk_alumno_ciclo FOREIGN KEY (id_ciclo) REFERENCES ciclo(id_ciclo),\n  CONSTRAINT uq_alumno_email UNIQUE (email)\n);"),
+mk("CHECK con ALTER",["ALTER","CONSTRAINT"],"Añade a ciclo una restricción con nombre ck_ciclo_horas que obligue a que horas sea mayor que 0.","ALTER TABLE … ADD CONSTRAINT nombre CHECK (condición)",
+[["ALTER TABLE ciclo",/alter table ciclo/],["ADD CONSTRAINT ck_ciclo_horas",/add constraint\s+ck_ciclo_horas/],["CHECK (horas > 0)",/check\s*\(\s*horas\s*>\s*0\s*\)/]],
+"ALTER TABLE ciclo\n  ADD CONSTRAINT ck_ciclo_horas CHECK (horas > 0);"),
+mk("UNIQUE con ALTER",["ALTER","CONSTRAINT"],"Añade a ciclo una restricción llamada uq_ciclo_nombre para que no se repita el nombre.","ADD CONSTRAINT … UNIQUE (columna)",
+[["ALTER TABLE ciclo",/alter table ciclo/],["ADD CONSTRAINT uq_ciclo_nombre",/add constraint\s+uq_ciclo_nombre/],["UNIQUE (nombre)",/unique\s*\(\s*nombre\s*\)/]],
+"ALTER TABLE ciclo\n  ADD CONSTRAINT uq_ciclo_nombre UNIQUE (nombre);"),
+mk("FK con borrado en cascada",["ALTER","CONSTRAINT"],"Añade a asignatura una FK llamada fk_asig_ciclo sobre id_ciclo hacia ciclo, de modo que al borrar un ciclo se borren sus asignaturas.","Al final de la FK va ON DELETE CASCADE.",
+[["ALTER TABLE asignatura",/alter table asignatura/],["ADD CONSTRAINT fk_asig_ciclo",/add constraint\s+fk_asig_ciclo/],["FOREIGN KEY (id_ciclo) REFERENCES ciclo(id_ciclo)",/foreign key\s*\(\s*id_ciclo\s*\)\s*references\s+ciclo\s*\(\s*id_ciclo\s*\)/],["ON DELETE CASCADE",/on delete cascade/]],
+"ALTER TABLE asignatura\n  ADD CONSTRAINT fk_asig_ciclo FOREIGN KEY (id_ciclo)\n  REFERENCES ciclo(id_ciclo) ON DELETE CASCADE;"),
+mk("Quita restricciones",["ALTER","DROP","CONSTRAINT"],"Elimina la restricción uq_alumno_email de alumno y la restricción ck_ciclo_horas de ciclo.","ALTER TABLE … DROP CONSTRAINT nombre",
+[["Quita uq_alumno_email de alumno",/alter table alumno\s+drop (constraint|index)\s+uq_alumno_email/],["Quita ck_ciclo_horas de ciclo",/alter table ciclo\s+drop (constraint|check)\s+ck_ciclo_horas/]],
+"ALTER TABLE alumno DROP CONSTRAINT uq_alumno_email;\nALTER TABLE ciclo DROP CONSTRAINT ck_ciclo_horas;"),
+mk("DEFAULT y CHECK al crear",["CREATE","CONSTRAINT"],"Crea profesor con id_profesor (PK), nombre (obligatorio), activo (entero con valor por defecto 1) y sueldo DECIMAL(8,2) con una CONSTRAINT CHECK que impida sueldos negativos.","DEFAULT 1 va tras el tipo; el CHECK, como CONSTRAINT.",
+[["CREATE TABLE profesor",/create table (if not exists )?profesor\s*\(/],["activo con DEFAULT 1",/activo\s+\w+[^,]*default\s+1/],["sueldo DECIMAL(8,2)",/sueldo\s+(decimal|numeric)\(\s*8\s*,\s*2\s*\)/],["CONSTRAINT … CHECK (sueldo >= 0)",/constraint\s+\w+\s+check\s*\(\s*sueldo\s*>=\s*0\s*\)/],["Clave primaria",/primary key/]],
+"CREATE TABLE profesor (\n  id_profesor INT PRIMARY KEY,\n  nombre VARCHAR(60) NOT NULL,\n  activo INT DEFAULT 1,\n  sueldo DECIMAL(8,2),\n  CONSTRAINT ck_sueldo CHECK (sueldo >= 0)\n);"),
+mk("Inserta tres asignaturas",["INSERT"],"Inserta en asignatura tres filas del ciclo 1 (ids 1, 2 y 3) con los nombres que quieras.","Una sentencia, tres grupos de paréntesis.",
+[["INSERT INTO asignatura",/insert into asignatura/],["Usa VALUES",/values/],["Tres filas",/(\([^()]*\)\s*,\s*){2}\([^()]*\)|(insert into asignatura[\s\S]*){3}/]],
+"INSERT INTO asignatura (id_asignatura, nombre, id_ciclo)\nVALUES (1, 'Bases de datos', 1),\n       (2, 'Programación', 1),\n       (3, 'Lenguajes de marcas', 1);"),
+mk("Actualiza dos columnas",["UPDATE"],"En una sola sentencia, cambia en ciclo el nombre a 'DAW' y las horas a 2000 para el ciclo 1.","SET separa las asignaciones con comas.",
+[["UPDATE ciclo",/update ciclo/],["SET nombre = 'DAW', horas = 2000",/set\s+(nombre\s*=\s*'daw'\s*,\s*horas\s*=\s*2000|horas\s*=\s*2000\s*,\s*nombre\s*=\s*'daw')/],["WHERE id_ciclo = 1",/where\s+id_ciclo\s*=\s*1/]],
+"UPDATE ciclo\nSET nombre = 'DAW', horas = 2000\nWHERE id_ciclo = 1;"),
+mk("DELETE con dos condiciones",["DELETE"],"Borra de ciclo los que tengan menos de 1000 horas y cuyo nombre no sea 'DAM'.","Combina condiciones con AND.",
+[["DELETE FROM ciclo",/delete from ciclo/],["horas < 1000",/horas\s*<\s*1000/],["AND",/\band\b/],["nombre distinto de 'DAM'",/nombre\s*(<>|!=)\s*'dam'/]],
+"DELETE FROM ciclo\nWHERE horas < 1000 AND nombre <> 'DAM';")
+]},
+{n:"Difícil",r:[
+mk("Tabla matricula",["CREATE","CONSTRAINT"],"Crea matricula con id_alumno, id_asignatura y nota (DECIMAL). La PK es compuesta (id_alumno, id_asignatura), con dos FK (hacia alumno y asignatura) y un CHECK que fuerce nota entre 0 y 10. Todo con CONSTRAINT.","Una PK compuesta lista las dos columnas entre paréntesis.",
+[["CREATE TABLE matricula",/create table (if not exists )?matricula\s*\(/],["PK compuesta (id_alumno, id_asignatura)",/constraint\s+\w+\s+primary key\s*\(\s*id_alumno\s*,\s*id_asignatura\s*\)/],["Dos FOREIGN KEY",/foreign key[\s\S]*foreign key/],["Referencias a alumno y asignatura",/references\s+alumno[\s\S]*references\s+asignatura|references\s+asignatura[\s\S]*references\s+alumno/],["CHECK nota entre 0 y 10",/check\s*\(\s*nota\s*(between\s+0\s+and\s+10|>=\s*0\s+and\s+nota\s*<=\s*10)\s*\)/]],
+"CREATE TABLE matricula (\n  id_alumno INT,\n  id_asignatura INT,\n  nota DECIMAL(4,2),\n  CONSTRAINT pk_matricula PRIMARY KEY (id_alumno, id_asignatura),\n  CONSTRAINT fk_mat_alumno FOREIGN KEY (id_alumno) REFERENCES alumno(id_alumno),\n  CONSTRAINT fk_mat_asig FOREIGN KEY (id_asignatura) REFERENCES asignatura(id_asignatura),\n  CONSTRAINT ck_nota CHECK (nota BETWEEN 0 AND 10)\n);"),
+mk("Copia con CREATE … AS SELECT",["CREATE","SELECT"],"Crea la tabla copia_alumno con la estructura y los datos de alumno en una sola sentencia.","CREATE TABLE nueva AS SELECT …",
+[["CREATE TABLE copia_alumno AS",/create table copia_alumno\s+as\s+select/],["SELECT … FROM alumno",/select\s+.+\s+from\s+alumno/]],
+"CREATE TABLE copia_alumno AS\nSELECT * FROM alumno;"),
+mk("INSERT … SELECT",["INSERT","SELECT"],"Suponiendo que copia_alumno ya existe y está vacía, copia en ella los alumnos del ciclo 1 usando INSERT … SELECT (sin VALUES).","El SELECT sustituye a VALUES.",
+[["INSERT INTO copia_alumno",/insert into copia_alumno/],["SELECT … FROM alumno",/select\s+.+\s+from\s+alumno/],["WHERE id_ciclo = 1",/where\s+id_ciclo\s*=\s*1/],["Sin VALUES",/^(?!.*\bvalues\b)/]],
+"INSERT INTO copia_alumno\nSELECT * FROM alumno\nWHERE id_ciclo = 1;"),
+mk("UPDATE con subconsulta",["UPDATE"],"Duplica las horas de los ciclos que tengan alguna asignatura, usando una subconsulta con IN.","WHERE id_ciclo IN (SELECT …)",
+[["UPDATE ciclo",/update ciclo/],["SET horas = horas * 2",/set\s+horas\s*=\s*horas\s*\*\s*2/],["IN (SELECT id_ciclo FROM asignatura)",/id_ciclo\s+in\s*\(\s*select\s+id_ciclo\s+from\s+asignatura\s*\)/]],
+"UPDATE ciclo\nSET horas = horas * 2\nWHERE id_ciclo IN (SELECT id_ciclo FROM asignatura);"),
+mk("DELETE con subconsulta",["DELETE"],"Borra de alumno a quienes no tienen ninguna fila en matricula.","NOT IN (SELECT …) o NOT EXISTS.",
+[["DELETE FROM alumno",/delete from alumno/],["Subconsulta sobre matricula con NOT IN o NOT EXISTS",/where\s+(id_alumno\s+not in\s*\(\s*select\s+id_alumno\s+from\s+matricula|not exists\s*\([\s\S]*matricula)/]],
+"DELETE FROM alumno\nWHERE id_alumno NOT IN (SELECT id_alumno FROM matricula);"),
+mk("Cambia el tipo de una columna",["ALTER","MODIFY"],"Amplía la columna nombre de alumno a VARCHAR(100). Vale la sintaxis de MySQL (MODIFY) o de PostgreSQL (ALTER COLUMN … TYPE).","Cada gestor usa una sintaxis distinta.",
+[["ALTER TABLE alumno",/alter table alumno/],["MODIFY o ALTER COLUMN con VARCHAR(100)",/(modify( column)?|alter column)\s+nombre\s+(type\s+|set data type\s+)?varchar\(\s*100\s*\)/]],
+"-- MySQL\nALTER TABLE alumno MODIFY nombre VARCHAR(100);\n-- PostgreSQL\nALTER TABLE alumno ALTER COLUMN nombre TYPE VARCHAR(100);"),
+mk("Renombra una columna",["ALTER","RENAME"],"Renombra la columna horas de ciclo a horas_totales.","RENAME COLUMN … TO …",
+[["ALTER TABLE ciclo",/alter table ciclo/],["horas pasa a horas_totales",/(rename column\s+horas\s+to\s+horas_totales|change( column)?\s+horas\s+horas_totales)/]],
+"ALTER TABLE ciclo\n  RENAME COLUMN horas TO horas_totales;"),
+mk("Crea un índice",["CREATE INDEX"],"Crea un índice llamado idx_alumno_nombre sobre la columna nombre de alumno.","CREATE INDEX nombre ON tabla (columna)",
+[["CREATE INDEX idx_alumno_nombre",/create (unique )?index\s+idx_alumno_nombre/],["ON alumno (nombre)",/on\s+alumno\s*\(\s*nombre\s*\)/]],
+"CREATE INDEX idx_alumno_nombre\n  ON alumno (nombre);"),
+mk("Crea una vista",["CREATE VIEW"],"Crea la vista v_notas con el nombre de cada alumno y su nota, uniendo alumno y matricula.","CREATE VIEW nombre AS SELECT … JOIN …",
+[["CREATE VIEW v_notas AS SELECT",/create (or replace )?view\s+v_notas\s+as\s+select/],["Une alumno y matricula",/\bjoin\s+matricula|\bjoin\s+alumno|from\s+alumno[^;]*,\s*matricula/],["Incluye nombre y nota",/nombre[\s\S]*\bnota\b|\bnota\b[\s\S]*nombre/]],
+"CREATE VIEW v_notas AS\nSELECT a.nombre, m.nota\nFROM alumno a\nJOIN matricula m ON m.id_alumno = a.id_alumno;"),
+mk("Borrado final en orden",["DROP TABLE"],"Elimina matricula, asignatura, alumno y ciclo respetando las dependencias entre ellas.","Primero las tablas que apuntan a otras (las que tienen FK).",
+[["Cuatro DROP TABLE",/(drop table[\s\S]*){4}/],["Orden: matricula, asignatura, alumno, ciclo",/drop table (if exists )?matricula[\s\S]*drop table (if exists )?asignatura[\s\S]*drop table (if exists )?alumno[\s\S]*drop table (if exists )?ciclo/]],
+"DROP TABLE matricula;\nDROP TABLE asignatura;\nDROP TABLE alumno;\nDROP TABLE ciclo;")
+]},
+{n:"Reto final",esq:"ciclo(id_ciclo, nombre, horas)    <- sin clave primaria, con horas negativas\nalumnos(id_alumno, nom, email)   <- nombre de tabla y columna incorrectos,\n                                    sin id_ciclo, sin FK, con emails NULL\ntmp_import(...)                  <- basura de la migración",r:[
+{...mk("Sin clave primaria",["ALTER","CONSTRAINT"],"Empieza por ciclo: añade una clave primaria con nombre pk_ciclo sobre id_ciclo.","ALTER TABLE … ADD CONSTRAINT nombre PRIMARY KEY (columna)",
+[["ALTER TABLE ciclo",/alter table ciclo/],["ADD CONSTRAINT pk_ciclo",/add constraint\s+pk_ciclo/],["PRIMARY KEY (id_ciclo)",/primary key\s*\(\s*id_ciclo\s*\)/]],
+"ALTER TABLE ciclo\n  ADD CONSTRAINT pk_ciclo PRIMARY KEY (id_ciclo);"),e:"ERROR: la tabla ciclo no tiene clave primaria y aparecen ciclos duplicados."},
+{...mk("La tabla se llama mal",["ALTER","RENAME"],"La aplicación busca la tabla alumno pero existe alumnos. Renombra la tabla.","ALTER TABLE … RENAME TO … (en MySQL también vale RENAME TABLE).",
+[["Renombra alumnos a alumno",/(alter table alumnos\s+rename( to| as)?\s+alumno|rename table alumnos\s+to\s+alumno)/]],
+"ALTER TABLE alumnos RENAME TO alumno;"),e:"ERROR: Table 'alumno' doesn't exist."},
+{...mk("Una columna mal nombrada",["ALTER","RENAME"],"En alumno la columna se llama nom. Renómbrala a nombre.","RENAME COLUMN … TO … (o CHANGE en MySQL).",
+[["ALTER TABLE alumno",/alter table alumno/],["nom pasa a nombre",/(rename column\s+nom\s+to\s+nombre|change( column)?\s+nom\s+nombre)/]],
+"ALTER TABLE alumno\n  RENAME COLUMN nom TO nombre;"),e:"ERROR: Unknown column 'nombre' in 'field list'."},
+{...mk("Falta una columna",["ALTER","ADD"],"Los alumnos no saben a qué ciclo pertenecen. Añade a alumno la columna id_ciclo (entero).","ALTER TABLE … ADD …",
+[["ALTER TABLE alumno",/alter table alumno/],["ADD id_ciclo entero",/add (column )?id_ciclo\s+(int|integer)/]],
+"ALTER TABLE alumno\n  ADD id_ciclo INT;"),e:"ERROR: Unknown column 'id_ciclo' in 'alumno'."},
+{...mk("Falta la clave foránea",["ALTER","CONSTRAINT"],"Se pueden matricular alumnos en ciclos que no existen. Crea la FK fk_alumno_ciclo de alumno.id_ciclo hacia ciclo(id_ciclo).","ADD CONSTRAINT … FOREIGN KEY … REFERENCES …",
+[["ALTER TABLE alumno",/alter table alumno/],["ADD CONSTRAINT fk_alumno_ciclo",/add constraint\s+fk_alumno_ciclo/],["FOREIGN KEY (id_ciclo) REFERENCES ciclo(id_ciclo)",/foreign key\s*\(\s*id_ciclo\s*\)\s*references\s+ciclo\s*\(\s*id_ciclo\s*\)/]],
+"ALTER TABLE alumno\n  ADD CONSTRAINT fk_alumno_ciclo FOREIGN KEY (id_ciclo)\n  REFERENCES ciclo(id_ciclo);"),e:"AVISO: integridad referencial no garantizada entre alumno y ciclo."},
+{...mk("Datos corruptos",["UPDATE"],"Tras la migración hay ciclos con horas negativas. Pon 2000 horas a todos los que tengan horas menores que 0.","UPDATE … SET … WHERE horas < 0",
+[["UPDATE ciclo",/update ciclo/],["SET horas = 2000",/set\s+horas\s*=\s*2000/],["WHERE horas < 0",/where\s+horas\s*<\s*0/]],
+"UPDATE ciclo\nSET horas = 2000\nWHERE horas < 0;"),e:"ERROR DE DATOS: ciclo contiene horas con valor negativo."},
+{...mk("Filas sin email",["DELETE"],"Hay alumnos sin email que bloquean el envío de circulares. Borra de alumno las filas cuyo email sea NULL.","Para comparar con NULL se usa IS NULL, no = NULL.",
+[["DELETE FROM alumno",/delete from alumno/],["WHERE email IS NULL",/where\s+email\s+is\s+null/]],
+"DELETE FROM alumno\nWHERE email IS NULL;"),e:"ERROR DE DATOS: 37 alumnos con email NULL."},
+{...mk("Limpieza final",["DROP TABLE"],"Elimina la tabla basura tmp_import. Usa IF EXISTS para que no falle si ya se borró.","DROP TABLE IF EXISTS nombre",
+[["DROP TABLE tmp_import",/drop table\s+(if exists\s+)?tmp_import/],["Con IF EXISTS",/if exists/]],
+"DROP TABLE IF EXISTS tmp_import;"),e:"AVISO: tmp_import ocupa 4 GB y nadie la usa."}
+]}
+];
+const KEY="jacaranda-ddl-2";
+let st={lv:0,i:0,done:[],code:{}};
+try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const kid=(l,i)=>l+"-"+i, isDone=(l,i)=>st.done.includes(kid(l,i));
+const cnt=l=>NIV[l].r.filter((_,i)=>isDone(l,i)).length;
+function pinta(){
+  $("levels").innerHTML=NIV.map((n,l)=>`<button class="lv" role="tab" aria-selected="${l===st.lv}" data-l="${l}">${n.n} (${cnt(l)}/${n.r.length})</button>`).join("");
+  $("bells").innerHTML=NIV[st.lv].r.map((_,n)=>`<button ${st.lv===3&&n>0&&!isDone(3,n-1)?'disabled ':''}class="bell${isDone(st.lv,n)?' done':''}" aria-label="Reto ${n+1}${isDone(st.lv,n)?', superado':''}" ${n===st.i?'aria-current="true"':''} data-n="${n}">${n+1}</button>`).join("");
+}
+const SCH="ciclo(id_ciclo, nombre, horas)\nalumno(id_alumno, nombre, email, id_ciclo → ciclo)\nasignatura(id_asignatura, nombre, id_ciclo → ciclo)\nmatricula(id_alumno, id_asignatura, nota)";
+function view(){
+  const r=NIV[st.lv].r[st.i],k=kid(st.lv,st.i);
+  $("reto").innerHTML=`
+  <h2>${st.lv===3?'Reto final, paso '+(st.i+1)+' de '+NIV[3].r.length:NIV[st.lv].n+', reto '+(st.i+1)}: ${r.t}</h2>
+  <div class="tags">${r.k.map(x=>`<span class="tag">${x}</span>`).join("")}</div>
+  <details${NIV[st.lv].esq?' open':''}><summary>${NIV[st.lv].esq?'Estado inicial de la base de datos':'Ver el esquema del instituto'}</summary><pre class="schema">${esc(NIV[st.lv].esq||SCH)}</pre></details>${r.e?`<div class="err">${esc(r.e)}</div>`:''}
+  <p>${r.d}</p>
+  <textarea id="sql" spellcheck="false" aria-label="Tu sentencia SQL" placeholder="Escribe aquí tu SQL…">${esc(st.code[k]||"")}</textarea>
+  <div class="row">
+    <button class="act main" id="go">Comprobar</button>
+    <button class="act" id="hint">Pista</button>
+    <button class="act" id="sol">Ver solución</button>
+  </div>
+  <div id="out" aria-live="polite"></div>`;
+  const ta=$("sql");
+  ta.addEventListener("input",()=>{st.code[k]=ta.value;save()});
+  ta.addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();ta.setRangeText("  ",ta.selectionStart,ta.selectionEnd,"end")}});
+  $("go").onclick=check;
+  $("hint").onclick=()=>{$("out").innerHTML=`<div class="msg">Pista: ${r.h}</div>`};
+  $("sol").onclick=()=>{$("out").innerHTML=`<div class="msg">Una solución posible. Intenta entender cada parte antes de copiarla.</div><div class="sol">${esc(r.s)}</div>`};
+  pinta();
+}
+function check(){
+  const r=NIV[st.lv].r[st.i],q=norm($("sql").value);
+  if(!q){$("out").innerHTML=`<div class="msg">Escribe tu sentencia primero.</div>`;return}
+  const res=r.c.map(([l,re])=>[l,re.test(q)]),all=res.every(x=>x[1]);
+  let h=`<ul class="check">${res.map(([l,ok])=>`<li><span class="${ok?'ok':'ko'}">${ok?'✓':'✗'}</span><span>${l}</span></li>`).join("")}</ul>`;
+  if(all){
+    if(!isDone(st.lv,st.i))st.done.push(kid(st.lv,st.i));save();pinta();
+    const lastL=st.i===NIV[st.lv].r.length-1,end=lastL&&st.lv===NIV.length-1;
+    h+=`<div class="msg win">${end?'¡Base de datos reparada! Has completado todos los retos. Enhorabuena.':lastL?`¡Nivel ${NIV[st.lv].n} completado!`:'¡Reto superado!'}</div>`;
+    if(!end)h+=`<div class="row"><button class="act main" id="nx">${lastL?'Pasar a: '+NIV[st.lv+1].n:'Siguiente reto'}</button></div>`;
+  }else h+=`<div class="msg">Todavía faltan requisitos. Revisa los marcados con ✗ y vuelve a comprobar.</div>`;
+  $("out").innerHTML=h;
+  if($("nx"))$("nx").onclick=()=>{if(st.i===NIV[st.lv].r.length-1){st.lv++;st.i=0}else st.i++;save();view()};
+}
+$("levels").addEventListener("click",e=>{const b=e.target.closest(".lv");if(b){st.lv=+b.dataset.l;st.i=0;save();view()}});
+$("bells").addEventListener("click",e=>{const b=e.target.closest(".bell");if(b){st.i=+b.dataset.n;save();view()}});
+$("reset").onclick=()=>{if(!$("reset").dataset.sure){$("reset").dataset.sure=1;$("reset").textContent="Pulsa otra vez para confirmar el borrado";return}
+  st={lv:0,i:0,done:[],code:{}};save();delete $("reset").dataset.sure;$("reset").textContent="Borrar mi progreso";view()};
+(()=>{const c=$("petals");for(let i=0;i<16;i++){const p=document.createElement("span"),s=10+Math.random()*14;p.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s*.6}px;animation-duration:${9+Math.random()*9}s;animation-delay:${-Math.random()*14}s;--dx:${(Math.random()*120-60)|0}px;opacity:${.25+Math.random()*.4}`;c.appendChild(p)}})();
+view();
+</script>
+</body>
+</html>
